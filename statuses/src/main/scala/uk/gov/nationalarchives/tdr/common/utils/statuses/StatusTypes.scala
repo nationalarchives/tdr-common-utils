@@ -121,28 +121,42 @@ object StatusTypes {
     val fileCheckStatus: Boolean = false
   }
 
+  case object AssetProcessingType extends StatusType {
+    val id: String = "AssetProcessing"
+    val nonJudgmentStatus: Boolean = true
+    val fileCheckStatus: Boolean = false
+  }
+
+  case object PreserveDigitalAssetIngestType extends StatusType {
+    val id: String = "PreserveDigitalAssetIngest"
+    val nonJudgmentStatus: Boolean = true
+    val fileCheckStatus: Boolean = false
+  }
+
   def toStatusType(statusType: String): StatusType = {
     statusType match {
-      case AntivirusType.id           => AntivirusType
-      case ChecksumMatchType.id       => ChecksumMatchType
-      case ClientChecksType.id        => ClientChecksType
-      case ClientChecksumType.id      => ClientChecksumType
-      case ClientFilePathType.id      => ClientFilePathType
-      case ConfirmTransferType.id     => ConfirmTransferType
-      case DraftMetadataType.id       => DraftMetadataType
-      case DraftMetadataUploadType.id => DraftMetadataUploadType
-      case ExportType.id              => ExportType
-      case FFIDType.id                => FFIDType
-      case MetadataReviewType.id      => MetadataReviewType
-      case RedactionType.id           => RedactionType
-      case SeriesType.id              => SeriesType
-      case ServerAntivirusType.id     => ServerAntivirusType
-      case ServerChecksumType.id      => ServerChecksumType
-      case ServerFFIDType.id          => ServerFFIDType
-      case ServerRedactionType.id     => ServerRedactionType
-      case TransferAgreementType.id   => TransferAgreementType
-      case UploadType.id              => UploadType
-      case _                          => throw new RuntimeException(s"Invalid status type: $statusType")
+      case AntivirusType.id                  => AntivirusType
+      case AssetProcessingType.id            => AssetProcessingType
+      case ChecksumMatchType.id              => ChecksumMatchType
+      case ClientChecksType.id               => ClientChecksType
+      case ClientChecksumType.id             => ClientChecksumType
+      case ClientFilePathType.id             => ClientFilePathType
+      case ConfirmTransferType.id            => ConfirmTransferType
+      case DraftMetadataType.id              => DraftMetadataType
+      case DraftMetadataUploadType.id        => DraftMetadataUploadType
+      case ExportType.id                     => ExportType
+      case FFIDType.id                       => FFIDType
+      case PreserveDigitalAssetIngestType.id => PreserveDigitalAssetIngestType
+      case MetadataReviewType.id             => MetadataReviewType
+      case RedactionType.id                  => RedactionType
+      case SeriesType.id                     => SeriesType
+      case ServerAntivirusType.id            => ServerAntivirusType
+      case ServerChecksumType.id             => ServerChecksumType
+      case ServerFFIDType.id                 => ServerFFIDType
+      case ServerRedactionType.id            => ServerRedactionType
+      case TransferAgreementType.id          => TransferAgreementType
+      case UploadType.id                     => UploadType
+      case _                                 => throw new RuntimeException(s"Invalid status type: $statusType")
     }
   }
 }

@@ -1,5 +1,5 @@
 import Dependencies.*
-import sbt.url
+import sbt.uri
 import sbtrelease.ReleaseStateTransformations.*
 
 lazy val commonSettings = Seq(
@@ -18,7 +18,7 @@ lazy val commonSettings = Seq(
 
   scmInfo := Some(
     ScmInfo(
-      url("https://github.com/nationalarchives/tdr-common-utils"),
+      uri("https://github.com/nationalarchives/tdr-common-utils"),
       "git@github.com:nationalarchives/tdr-common-utils"
     )
   ),
@@ -27,12 +27,12 @@ lazy val commonSettings = Seq(
       id = "tna-da-bot",
       name = "TNA Digital Archiving",
       email = "181243999+tna-da-bot@users.noreply.github.com",
-      url = url("https://github.com/nationalarchives/tdr-common-utils")
+      url = uri("https://github.com/nationalarchives/tdr-common-utils")
     )
   ),
 
   licenses := List(sbt.librarymanagement.License.MIT),
-  homepage := Some(url("https://github.com/nationalarchives/tdr-common-utils")),
+  homepage := Some(uri("https://github.com/nationalarchives/tdr-common-utils")),
 
   useGpgPinentry := true,
   publishTo := {
