@@ -28,11 +28,11 @@ trait TransferState {
     StateChangeException(s"${currentStatusType.id} state change ${statusValue.value} for $consignmentId not allowed")
   }
 
-  protected def requiredStatusesPresent(currentState: CurrentState): Boolean = {
+  private def requiredStatusesPresent(currentState: CurrentState): Boolean = {
     requiredStatuses.map(_.id).forall(id => currentState.statuses.exists(_.statusType == id))
   }
 
-  protected def requiredStatusesCompleted(currentState: CurrentState): Boolean = {
+  private def requiredStatusesCompleted(currentState: CurrentState): Boolean = {
     requiredStatuses.map(_.id).forall(id => currentState.statuses.exists(s => s.statusType == id && s.value == CompletedValue.value))
   }
 
@@ -40,13 +40,13 @@ trait TransferState {
     currentState.statuses.find(_.statusType == currentStatusType.id)
   }
 
-  protected def canStartState(currentState: CurrentState): Boolean = {
+  private def canStartState(currentState: CurrentState): Boolean = {
     requiredStatusesPresent(currentState) &&
       requiredStatusesCompleted(currentState) &&
       currentStatus(currentState).isEmpty
   }
 
-  protected def canCompleteState(currentState: CurrentState): Boolean = {
+  private def canCompleteState(currentState: CurrentState): Boolean = {
     requiredStatusesPresent(currentState) &&
       requiredStatusesCompleted(currentState) &&
       currentStatus(currentState).exists(_.value == InProgressValue.value)
@@ -58,6 +58,10 @@ trait TransferState {
       case CompletedValue | CompletedWithIssuesValue | FailedValue if canCompleteState(currentState) => Right(ValidStateChange())
       case _ => Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
     }
+  }
+
+  protected def statusExists(statusType: StatusType, currentState: CurrentState): Boolean = {
+    currentState.statuses.exists(_.statusType == statusType.id)
   }
 
   /**
@@ -82,6 +86,7 @@ object TransferState {
     case UploadType => UploadState
     case DraftMetadataUploadType => DraftMetadataUploadState
     case MetadataReviewType => MetadataReviewState
+    case AssetProcessingType => AssetProcessingState
     case _ => throw StateChangeException(s"Unsupported status type: ${statusType.id}")
   }
 }
@@ -111,7 +116,7 @@ case object DraftMetadataUploadState extends TransferState {
 
   override def checkStateChange(statusValue: StatusValue, currentState: CurrentState): Either[StateChangeException, ValidStateChange] = {
     validateTransferIds(currentState).flatMap { _ =>
-      val exportExists = currentState.statuses.exists(_.statusType == ExportType.id)
+      val exportExists = statusExists(ExportType, currentState)
       val draftMetadataStarted = currentState.statuses.exists(_.statusType == DraftMetadataType.id)
       val metadataReviewInProgress = metadataUnderReview(currentState)
       val canStartDraftMetadataUpload = draftMetadataStarted && !metadataReviewInProgress && !exportExists
@@ -138,7 +143,7 @@ case object MetadataReviewState extends TransferState {
 
       val prerequisitesCompleted = draftMetadataCompleted && draftMetadataUploadCompleted
 
-      val exportExists = currentState.statuses.exists(_.statusType == ExportType.id)
+      val exportExists = statusExists(ExportType, currentState)
 
       val metadataReviewInProgress = metadataUnderReview(currentState)
       val canStartMetadataReview = prerequisitesCompleted && !metadataReviewInProgress && !exportExists
@@ -152,6 +157,37 @@ case object MetadataReviewState extends TransferState {
   }
 }
 
+case object AssetProcessingState extends TransferState {
+
+  val currentStatusType: StatusType = AssetProcessingType
+
+  override val requiredStatuses: Set[StatusType] = Set(UploadType)
+
+  override def checkStateChange(statusValue: StatusValue, currentState: CurrentState): Either[StateChangeException, ValidStateChange] = {
+
+    val uploadCompleted = currentState.statuses
+      .find(_.statusType == UploadType.id)
+      .exists(_.value == CompletedValue.value)
+
+    val clientChecksInProgress = currentState.statuses
+      .find(_.statusType == ClientChecksType.id)
+      .exists(_.value == InProgressValue.value)
+
+    val inProgressStateCorrect = uploadCompleted && clientChecksInProgress &&
+      !statusExists(AssetProcessingType, currentState) && !statusExists(ExportType, currentState)
+
+    validateTransferIds(currentState).flatMap { _ =>
+      statusValue match {
+        case InProgressValue if inProgressStateCorrect => Right(ValidStateChange())
+        case InProgressValue =>
+          Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
+        case _ if statusExists(ExportType, currentState) =>
+          Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
+        case _ => checkChange(statusValue, currentState)
+      }
+    }
+  }
+}
 
 case class CurrentState(consignmentId: UUID, statuses: List[ConsignmentStatuses])
 
