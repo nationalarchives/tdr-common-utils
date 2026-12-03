@@ -12,6 +12,10 @@ class StatusTypesSpec extends AnyWordSpec with MockitoSugar {
       AntivirusType.nonJudgmentStatus shouldBe false
       AntivirusType.fileCheckStatus shouldBe true
 
+      AssetProcessingType.id should equal("AssetProcessing")
+      AssetProcessingType.nonJudgmentStatus shouldBe true
+      AssetProcessingType.fileCheckStatus shouldBe false
+
       ChecksumMatchType.id should equal("ChecksumMatch")
       ChecksumMatchType.nonJudgmentStatus shouldBe false
       ChecksumMatchType.fileCheckStatus shouldBe true
@@ -51,6 +55,10 @@ class StatusTypesSpec extends AnyWordSpec with MockitoSugar {
       MetadataReviewType.id should equal("MetadataReview")
       MetadataReviewType.nonJudgmentStatus shouldBe true
       MetadataReviewType.fileCheckStatus shouldBe false
+
+      PreserveDigitalAssetIngestType.id should equal("PreserveDigitalAssetIngest")
+      PreserveDigitalAssetIngestType.nonJudgmentStatus shouldBe true
+      PreserveDigitalAssetIngestType.fileCheckStatus shouldBe false
 
       SeriesType.id should equal("Series")
       SeriesType.nonJudgmentStatus shouldBe true
