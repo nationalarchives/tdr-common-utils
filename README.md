@@ -15,6 +15,7 @@ This is a multi-module [sbt](https://www.scala-sbt.org/) project written in Scal
 | [serviceinputs](#service-inputs) | `tdr-service-inputs` | Input models for triggering TDR services                                 |
 | [statuses](#statuses) | `tdr-statuses` | Status type and value definitions for TDR workflows                      |
 | [statecontrol](#state-control) | `tdr-state-control` | Business logic for checking whether a consignment's state can be changed | 
+| [backendchecksutils](#backend-checks-utils) | `tdr-backend-checks-utils` | Shared input models and S3 helpers for backend checks |
 
 ### Authorisation
 
@@ -126,6 +127,10 @@ action.reviewStatus.value   // "Requested"
 
 Contains business logic on whether the state of a consignment can be changed to a given new state.
 
+### Backend Checks Utils
+
+Provides the shared backend-check input and result case classes, plus helpers to read input JSON from S3 and write result JSON back to S3.
+
 ## Prerequisites
 
 - **Java** 11+
@@ -165,6 +170,7 @@ libraryDependencies += "uk.gov.nationalarchives" %% "tdr-object-key-context"    
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-service-inputs"         % "<version>"
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-statuses"               % "<version>"
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-state-control"          % "<version>"
+libraryDependencies += "uk.gov.nationalarchives" %% "tdr-backend-checks-utils"   % "<version>"
 ```
 
 ## Release Process

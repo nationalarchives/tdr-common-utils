@@ -105,9 +105,21 @@ lazy val stateControl = (project in file("statecontrol"))
     )
   )
 
+lazy val backendChecksUtils = (project in file("backendchecksutils"))
+  .settings(commonSettings).settings(
+    name := "tdr-backend-checks-utils",
+    description := "Utility classes and methods to support backend check processing for TDR",
+    libraryDependencies ++= Seq(
+      awsS3,
+      circeCore,
+      circeGeneric,
+      circeParser
+    )
+  )
+
 lazy val root = (project in file("."))
   .settings(commonSettings)
   .settings(
     name := "tdr-common-utils",
     publish / skip := true
-  ).aggregate(authorisation, objectKeyContext, serviceInputs, statuses, stateControl)
+  ).aggregate(authorisation, objectKeyContext, serviceInputs, statuses, stateControl, backendChecksUtils)
