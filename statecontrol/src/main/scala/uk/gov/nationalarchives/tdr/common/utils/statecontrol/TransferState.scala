@@ -165,21 +165,32 @@ case object AssetProcessingState extends TransferState {
 
   override def checkStateChange(statusValue: StatusValue, currentState: CurrentState): Either[StateChangeException, ValidStateChange] = {
 
-    val uploadCompleted = currentState.statuses
+    val uploadInProgress = currentState.statuses
       .find(_.statusType == UploadType.id)
-      .exists(_.value == CompletedValue.value)
+      .exists(_.value == InProgressValue.value)
 
     val clientChecksInProgress = currentState.statuses
       .find(_.statusType == ClientChecksType.id)
       .exists(_.value == InProgressValue.value)
 
-    val inProgressStateCorrect = uploadCompleted && clientChecksInProgress &&
+    val assetProcessingInProgress = currentState.statuses
+      .find(_.statusType == AssetProcessingType.id)
+      .exists(_.value == InProgressValue.value)
+
+    val inProgressStateCorrect = uploadInProgress && clientChecksInProgress &&
       !statusExists(AssetProcessingType, currentState) && !statusExists(ExportType, currentState)
+
+    val completedStateCorrect = uploadInProgress && clientChecksInProgress &&
+      assetProcessingInProgress && !statusExists(ExportType, currentState)
 
     validateTransferIds(currentState).flatMap { _ =>
       statusValue match {
         case InProgressValue if inProgressStateCorrect => Right(ValidStateChange())
         case InProgressValue =>
+          Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
+        case CompletedValue | CompletedWithIssuesValue | FailedValue if completedStateCorrect =>
+          Right(ValidStateChange())
+        case CompletedValue | CompletedWithIssuesValue | FailedValue =>
           Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
         case _ if statusExists(ExportType, currentState) =>
           Left(stateChangeNotAllowedException(currentState.consignmentId, statusValue))
