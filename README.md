@@ -129,7 +129,17 @@ Contains business logic on whether the state of a consignment can be changed to 
 
 ### Backend Checks Utils
 
-Provides the shared backend-check input and result case classes, plus helpers to read input JSON from S3 and write result JSON back to S3.
+The TDR backend checks run in a step function.
+
+There is a size limit of 256Kb for messages passed between steps and for large consignments, the message size is more than this.
+
+To solve this, each step reads its input from S3 and once it has carried out its step, writes the new output to S3 again.
+
+AWS recommends this approach for [passing large messages](https://docs.aws.amazon.com/step-functions/latest/dg/avoid-exec-failures.html).
+
+The input JSON is the same for each lambda in the backend checks so this project contains all the shared case classes.
+
+There are also two helper methods to read the input from S3 and write the output back to S3.
 
 ## Prerequisites
 
@@ -173,9 +183,11 @@ libraryDependencies += "uk.gov.nationalarchives" %% "tdr-state-control"         
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-backend-checks-utils"   % "<version>"
 ```
 
+Backend checks utils has its own version, independent of the other modules. For local development, run `sbt backendChecksUtils/publishLocal` and use the version in `backendchecksutils/version.sbt`.
+
 ## Release Process
 
-Releases are automated via GitHub Actions. When a pull request is merged to `main`, the pipeline will:
+Releases of the shared-version modules are automated via GitHub Actions. When a pull request is merged to `main`, the pipeline will:
 
 1. Check for snapshot dependencies
 2. Clean and run tests
@@ -185,6 +197,8 @@ Releases are automated via GitHub Actions. When a pull request is merged to `mai
 6. Release to Maven Central via Sonatype
 7. Set and commit the next snapshot version
 8. Push changes
+
+Backend checks utils is excluded from that publication. To release it independently, run the **TDR Deploy Common Utils** workflow on `main` and select `backendChecksUtils`. It publishes only that module, uses a module-specific Git tag, and creates a version-bump pull request. Its release and next snapshot versions are managed in `backendchecksutils/version.sbt`. The default `root` selection releases the other modules.
 
 ## License
 

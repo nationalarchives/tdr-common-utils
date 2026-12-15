@@ -2,6 +2,22 @@ import Dependencies.*
 import sbt.uri
 import sbtrelease.ReleaseStateTransformations.*
 
+def releaseSteps(publishSteps: Seq[ReleaseStep]): Seq[ReleaseStep] =
+  Seq[ReleaseStep](
+    checkSnapshotDependencies,
+    inquireVersions,
+    runClean,
+    runTest,
+    setReleaseVersion,
+    commitReleaseVersion,
+    tagRelease
+  ) ++ publishSteps ++ Seq[ReleaseStep](
+    releaseStepCommand("sonaRelease"),
+    setNextVersion,
+    commitNextVersion,
+    pushChanges
+  )
+
 lazy val commonSettings = Seq(
   libraryDependencies ++= Seq(
     scalaTest % Test,
@@ -42,20 +58,7 @@ lazy val commonSettings = Seq(
   },
   publishMavenStyle := true,
 
-  releaseProcess := Seq[ReleaseStep](
-    checkSnapshotDependencies,
-    inquireVersions,
-    runClean,
-    runTest,
-    setReleaseVersion,
-    commitReleaseVersion,
-    tagRelease,
-    releaseStepCommand("publishSigned"),
-    releaseStepCommand("sonaRelease"),
-    setNextVersion,
-    commitNextVersion,
-    pushChanges
-  )
+  releaseProcess := releaseSteps(Seq(releaseStepCommand("publishSigned")))
 )
 
 lazy val authorisation = (project in file("authorisation"))
@@ -109,6 +112,8 @@ lazy val backendChecksUtils = (project in file("backendchecksutils"))
   .settings(commonSettings).settings(
     name := "tdr-backend-checks-utils",
     description := "Utility classes and methods to support backend check processing for TDR",
+    releaseUseGlobalVersion := false,
+    releaseTagName := s"tdr-backend-checks-utils-v${version.value}",
     libraryDependencies ++= Seq(
       awsS3,
       circeCore,
@@ -121,5 +126,12 @@ lazy val root = (project in file("."))
   .settings(commonSettings)
   .settings(
     name := "tdr-common-utils",
-    publish / skip := true
+    publish / skip := true,
+    releaseProcess := releaseSteps(Seq(
+      releaseStepCommand("authorisation/publishSigned"),
+      releaseStepCommand("objectKeyContext/publishSigned"),
+      releaseStepCommand("serviceInputs/publishSigned"),
+      releaseStepCommand("statuses/publishSigned"),
+      releaseStepCommand("stateControl/publishSigned")
+    ))
   ).aggregate(authorisation, objectKeyContext, serviceInputs, statuses, stateControl, backendChecksUtils)
