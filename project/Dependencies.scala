@@ -9,7 +9,7 @@ object Dependencies {
   lazy val bcutil = "org.bouncycastle" % "bcutil-jdk18on" % bouncyCastleVersion
 
   lazy val catsEffect = "org.typelevel" %% "cats-effect" % "3.7.1"
-  lazy val awsS3 = "software.amazon.awssdk" % "s3" % "2.60.4"
+  lazy val awsS3 = "software.amazon.awssdk" % "s3" % "2.61.0"
   lazy val circeCore = "io.circe" %% "circe-core" % circeVersion
   lazy val circeGeneric = "io.circe" %% "circe-generic" % circeVersion
   lazy val circeParser = "io.circe" %% "circe-parser" % circeVersion
@@ -20,5 +20,5 @@ object Dependencies {
   lazy val scalaTest = "org.scalatest" %% "scalatest" % "3.2.20"
   lazy val mockito = "org.mockito" %% "mockito-scala" % "2.2.4"
 
-  lazy val tdrAuthUtils = "uk.gov.nationalarchives" %% "tdr-auth-utils" % "0.0.311"
+  lazy val tdrAuthUtils = "uk.gov.nationalarchives" %% "tdr-auth-utils" % "0.0.312"
 }
