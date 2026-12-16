@@ -2,21 +2,11 @@ name: TDR Deploy Common Utils
 permissions: {}
 on:
   workflow_dispatch:
-    inputs:
-      release-target:
-        description: sbt project to release
-        type: choice
-        options:
-          - root
-          - backendChecksUtils
-        default: root
-        required: true
 jobs:
   deploy:
     uses: nationalarchives/tdr-github-actions/.github/workflows/sbt_release.yml@fa22b3cd9d3e004026708695974b554cecfc5119 # v0.0.56
     with:
-      library-name: ${{ inputs.release-target }}
-      sbt-project: ${{ inputs.release-target }}
+      library-name: "Common utils"
     secrets:
       WORKFLOW_PAT: ${{ secrets.WORKFLOW_PAT }}
       SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}

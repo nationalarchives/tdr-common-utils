@@ -183,11 +183,11 @@ libraryDependencies += "uk.gov.nationalarchives" %% "tdr-state-control"         
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-backend-checks-utils"   % "<version>"
 ```
 
-Backend checks utils has its own version, independent of the other modules. For local development, run `sbt backendChecksUtils/publishLocal` and use the version in `backendchecksutils/version.sbt`.
+All modules use the shared version in `version.sbt`. To publish all modules locally, run `sbt publishLocal`.
 
 ## Release Process
 
-Releases of the shared-version modules are automated via GitHub Actions. When a pull request is merged to `main`, the pipeline will:
+Releases are automated via GitHub Actions. When a pull request is merged to `main`, the pipeline will:
 
 1. Check for snapshot dependencies
 2. Clean and run tests
@@ -197,8 +197,6 @@ Releases of the shared-version modules are automated via GitHub Actions. When a 
 6. Release to Maven Central via Sonatype
 7. Set and commit the next snapshot version
 8. Push changes
-
-Backend checks utils is excluded from that publication. To release it independently, run the **TDR Deploy Common Utils** workflow on `main` and select `backendChecksUtils`. It publishes only that module, uses a module-specific Git tag, and creates a version-bump pull request. Its release and next snapshot versions are managed in `backendchecksutils/version.sbt`. The default `root` selection releases the other modules.
 
 ## License
 
