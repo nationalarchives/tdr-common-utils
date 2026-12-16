@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 jobs:
   deploy:
-    uses: nationalarchives/tdr-github-actions/.github/workflows/sbt_release.yml@4b2753940019ebbed38030f1aca49f0eb123a45e # v0.0.55
+    uses: nationalarchives/tdr-github-actions/.github/workflows/sbt_release.yml@fa22b3cd9d3e004026708695974b554cecfc5119 # v0.0.56
     with:
       library-name: "Common utils"
     secrets:

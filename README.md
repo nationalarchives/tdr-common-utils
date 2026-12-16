@@ -15,6 +15,7 @@ This is a multi-module [sbt](https://www.scala-sbt.org/) project written in Scal
 | [serviceinputs](#service-inputs) | `tdr-service-inputs` | Input models for triggering TDR services                                 |
 | [statuses](#statuses) | `tdr-statuses` | Status type and value definitions for TDR workflows                      |
 | [statecontrol](#state-control) | `tdr-state-control` | Business logic for checking whether a consignment's state can be changed | 
+| [backendchecksutils](#backend-checks-utils) | `tdr-backend-checks-utils` | Shared input models and S3 helpers for backend checks |
 
 ### Authorisation
 
@@ -126,6 +127,20 @@ action.reviewStatus.value   // "Requested"
 
 Contains business logic on whether the state of a consignment can be changed to a given new state.
 
+### Backend Checks Utils
+
+The TDR backend checks run in a step function.
+
+There is a size limit of 256Kb for messages passed between steps and for large consignments, the message size is more than this.
+
+To solve this, each step reads its input from S3 and once it has carried out its step, writes the new output to S3 again.
+
+AWS recommends this approach for [passing large messages](https://docs.aws.amazon.com/step-functions/latest/dg/avoid-exec-failures.html).
+
+The input JSON is the same for each lambda in the backend checks so this project contains all the shared case classes.
+
+There are also two helper methods to read the input from S3 and write the output back to S3.
+
 ## Prerequisites
 
 - **Java** 11+
@@ -165,7 +180,10 @@ libraryDependencies += "uk.gov.nationalarchives" %% "tdr-object-key-context"    
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-service-inputs"         % "<version>"
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-statuses"               % "<version>"
 libraryDependencies += "uk.gov.nationalarchives" %% "tdr-state-control"          % "<version>"
+libraryDependencies += "uk.gov.nationalarchives" %% "tdr-backend-checks-utils"   % "<version>"
 ```
+
+All modules use the shared version in `version.sbt`. To publish all modules locally, run `sbt publishLocal`.
 
 ## Release Process
 
